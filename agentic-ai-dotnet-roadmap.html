@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agentic AI .NET Roadmap</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Syne:wght@400;600;700;800&display=swap');
+
+  :root {
+    --bg: #0a0a0f;
+    --card: #111118;
+    --border: #1e1e2e;
+    --accent: #ff6b35;
+    --accent2: #7c3aed;
+    --accent3: #06b6d4;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --green: #22c55e;
+    --yellow: #eab308;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Animated background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(255,107,53,0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255,107,53,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  /* Header */
+  .header {
+    text-align: center;
+    margin-bottom: 60px;
+    animation: fadeDown 0.8s ease;
+  }
+
+  .header .badge {
+    display: inline-block;
+    background: rgba(255,107,53,0.15);
+    border: 1px solid rgba(255,107,53,0.3);
+    color: var(--accent);
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    padding: 5px 14px;
+    border-radius: 20px;
+    letter-spacing: 2px;
+    margin-bottom: 16px;
+  }
+
+  .header h1 {
+    font-size: clamp(28px, 6vw, 52px);
+    font-weight: 800;
+    line-height: 1.1;
+    background: linear-gradient(135deg, #fff 0%, var(--accent) 50%, var(--accent2) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 12px;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 15px;
+    font-weight: 400;
+  }
+
+  /* Stats bar */
+  .stats {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+    margin-bottom: 50px;
+    animation: fadeUp 0.8s ease 0.2s both;
+  }
+
+  .stat {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 20px;
+    text-align: center;
+  }
+
+  .stat-num {
+    font-family: 'Space Mono', monospace;
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--accent);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  /* Phase */
+  .phase {
+    margin-bottom: 32px;
+    animation: fadeUp 0.6s ease both;
+  }
+
+  .phase:nth-child(1) { animation-delay: 0.1s; }
+  .phase:nth-child(2) { animation-delay: 0.2s; }
+  .phase:nth-child(3) { animation-delay: 0.3s; }
+  .phase:nth-child(4) { animation-delay: 0.4s; }
+  .phase:nth-child(5) { animation-delay: 0.5s; }
+  .phase:nth-child(6) { animation-delay: 0.6s; }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    margin-bottom: 14px;
+    cursor: pointer;
+    user-select: none;
+  }
+
+  .phase-num {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Space Mono', monospace;
+    font-weight: 700;
+    font-size: 15px;
+    flex-shrink: 0;
+  }
+
+  .p1 .phase-num { background: rgba(255,107,53,0.2); color: var(--accent); border: 1px solid rgba(255,107,53,0.4); }
+  .p2 .phase-num { background: rgba(124,58,237,0.2); color: #a78bfa; border: 1px solid rgba(124,58,237,0.4); }
+  .p3 .phase-num { background: rgba(6,182,212,0.2); color: var(--accent3); border: 1px solid rgba(6,182,212,0.4); }
+  .p4 .phase-num { background: rgba(34,197,94,0.2); color: var(--green); border: 1px solid rgba(34,197,94,0.4); }
+  .p5 .phase-num { background: rgba(234,179,8,0.2); color: var(--yellow); border: 1px solid rgba(234,179,8,0.4); }
+  .p6 .phase-num { background: rgba(239,68,68,0.2); color: #f87171; border: 1px solid rgba(239,68,68,0.4); }
+
+  .phase-title-block { flex: 1; }
+
+  .phase-title {
+    font-size: 17px;
+    font-weight: 700;
+    color: var(--text);
+  }
+
+  .phase-meta {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  .phase-toggle {
+    font-size: 18px;
+    color: var(--muted);
+    transition: transform 0.3s;
+  }
+
+  .phase-toggle.open { transform: rotate(180deg); }
+
+  /* Cards grid */
+  .cards {
+    display: grid;
+    gap: 10px;
+    overflow: hidden;
+    transition: max-height 0.5s ease, opacity 0.4s ease;
+  }
+
+  .cards.collapsed {
+    max-height: 0;
+    opacity: 0;
+  }
+
+  .cards.expanded {
+    max-height: 2000px;
+    opacity: 1;
+  }
+
+  /* Concept card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    transition: border-color 0.2s, transform 0.2s;
+    text-decoration: none;
+    color: inherit;
+  }
+
+  .card:hover {
+    border-color: rgba(255,107,53,0.4);
+    transform: translateX(4px);
+  }
+
+  .card-order {
+    font-family: 'Space Mono', monospace;
+    font-size: 11px;
+    color: var(--muted);
+    background: rgba(255,255,255,0.05);
+    width: 28px;
+    height: 28px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 1px;
+  }
+
+  .card-body { flex: 1; }
+
+  .card-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 4px;
+    line-height: 1.4;
+  }
+
+  .card-desc {
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.5;
+    margin-bottom: 8px;
+  }
+
+  .card-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+
+  .tag {
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 4px;
+    border: 1px solid;
+  }
+
+  .tag-free { color: var(--green); border-color: rgba(34,197,94,0.3); background: rgba(34,197,94,0.08); }
+  .tag-paid { color: var(--yellow); border-color: rgba(234,179,8,0.3); background: rgba(234,179,8,0.08); }
+  .tag-must { color: var(--accent); border-color: rgba(255,107,53,0.3); background: rgba(255,107,53,0.08); }
+  .tag-optional { color: var(--muted); border-color: rgba(100,116,139,0.3); background: rgba(100,116,139,0.08); }
+  .tag-video { color: var(--accent3); border-color: rgba(6,182,212,0.3); background: rgba(6,182,212,0.08); }
+  .tag-docs { color: #a78bfa; border-color: rgba(167,139,250,0.3); background: rgba(167,139,250,0.08); }
+  .tag-github { color: #f472b6; border-color: rgba(244,114,182,0.3); background: rgba(244,114,182,0.08); }
+
+  .card-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-family: 'Space Mono', monospace;
+    font-size: 10px;
+    color: var(--accent);
+    text-decoration: none;
+    margin-top: 6px;
+    transition: gap 0.2s;
+  }
+
+  .card-link:hover { gap: 8px; }
+
+  /* Connector line */
+  .connector {
+    width: 2px;
+    height: 20px;
+    background: linear-gradient(to bottom, var(--border), transparent);
+    margin: 0 auto 0 21px;
+  }
+
+  /* Footer note */
+  .footer-note {
+    margin-top: 50px;
+    background: rgba(255,107,53,0.08);
+    border: 1px solid rgba(255,107,53,0.2);
+    border-radius: 14px;
+    padding: 24px;
+    animation: fadeUp 0.6s ease 0.8s both;
+  }
+
+  .footer-note h3 {
+    color: var(--accent);
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 12px;
+    letter-spacing: 1px;
+  }
+
+  .footer-note ul {
+    list-style: none;
+    display: grid;
+    gap: 8px;
+  }
+
+  .footer-note ul li {
+    font-size: 13px;
+    color: var(--muted);
+    padding-left: 16px;
+    position: relative;
+    line-height: 1.5;
+  }
+
+  .footer-note ul li::before {
+    content: '→';
+    position: absolute;
+    left: 0;
+    color: var(--accent);
+    font-size: 11px;
+  }
+
+  @keyframes fadeDown {
+    from { opacity: 0; transform: translateY(-20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Progress indicator */
+  .progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    z-index: 100;
+    transition: width 0.1s;
+  }
+</style>
+</head>
+<body>
+
+<div class="progress-bar" id="progress"></div>
+
+<div class="container">
+
+  <div class="header">
+    <div class="badge">ZERO → HERO</div>
+    <h1>Agentic AI in .NET Core</h1>
+    <p>Complete concept list with links — exact order mein</p>
+  <a href="https://www.linkedin.com/in/saurabh-mishra-552716153/" target="_blank" style="text-decoration:none;">
+  <div style="
+    margin-top:14px;
+    display:inline-block;
+    padding:8px 18px;
+    border-radius:999px;
+    background: linear-gradient(135deg, #ff6b35, #7c3aed);
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:1px;
+    color:white;
+    box-shadow: 0 0 20px rgba(255,107,53,0.4);
+    cursor:pointer;
+  ">
+    ✨ Created by Saurabh Mishra
+  </div>
+</a>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-num">6</div>
+      <div class="stat-label">PHASES</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">28</div>
+      <div class="stat-label">CONCEPTS</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">~14</div>
+      <div class="stat-label">WEEKS</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">90%</div>
+      <div class="stat-label">FREE</div>
+    </div>
+  </div>
+
+  <!-- PHASE 1 -->
+  <div class="phase p1">
+    <div class="phase-header" onclick="toggle(this)">
+      <div class="phase-num">P1</div>
+      <div class="phase-title-block">
+        <div class="phase-title">GenAI & Prompt Engineering Basics</div>
+        <div class="phase-meta">WEEK 1–2 · Foundation</div>
+      </div>
+      <div class="phase-toggle open">▾</div>
+    </div>
+    <div class="cards expanded">
+
+      <div class="card">
+        <div class="card-order">01</div>
+        <div class="card-body">
+          <div class="card-title">What is GenAI, LLMs, AI vs ML vs DL</div>
+          <div class="card-desc">Basic understanding — how an LLM works, tokens, context window, temperature</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-video">VIDEO</span>
+          </div>
+          <a class="card-link" href="https://learn.microsoft.com/en-us/shows/generative-ai-with-dotnet-for-beginners/" target="_blank">Microsoft Learn Video Series →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">02</div>
+        <div class="card-body">
+          <div class="card-title">Prompt Engineering — Zero-shot, Few-shot, ReAct, Role-Based</div>
+          <div class="card-desc">Writing prompts — zero-shot, few-shot, chain-of-thought, ReAct pattern</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-github">GITHUB</span>
+          </div>
+          <a class="card-link" href="https://github.com/microsoft/generative-ai-for-beginners-dotnet" target="_blank">GenAI for Beginners .NET v2 — Lesson 2 →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">03</div>
+        <div class="card-body">
+          <div class="card-title">MEAI — Microsoft.Extensions.AI Core Concepts</div>
+          <div class="card-desc">IChatClient, DI setup, provider abstraction — .NET ka foundational AI layer</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-docs">DOCS</span>
+          </div>
+          <a class="card-link" href="https://devblogs.microsoft.com/dotnet/dotnet-ai-essentials-the-core-building-blocks-explained/" target="_blank">.NET AI Essentials Blog →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">04</div>
+        <div class="card-body">
+          <div class="card-title">API Integration — OpenAI/Azure OpenAI in C#</div>
+          <div class="card-desc">Chat completions, streaming, API key management, error handling in .NET</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-docs">DOCS</span>
+          </div>
+          <a class="card-link" href="https://learn.microsoft.com/en-us/dotnet/ai/microsoft-extensions-ai" target="_blank">MEAI Official Docs →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">05</div>
+        <div class="card-body">
+          <div class="card-title">Hands-on Lab — AI Workshop (MEAI + GitHub Models)</div>
+          <div class="card-desc">Building an end-to-end chatbot, vector search, semantic search — using free GitHub Models</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-github">GITHUB</span>
+          </div>
+          <a class="card-link" href="https://github.com/dotnet-presentations/ai-workshop" target="_blank">AI Workshop GitHub →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector"></div>
+
+  <!-- PHASE 2 -->
+  <div class="phase p2">
+    <div class="phase-header" onclick="toggle(this)">
+      <div class="phase-num">P2</div>
+      <div class="phase-title-block">
+        <div class="phase-title">NLP Basics + Embeddings + RAG</div>
+        <div class="phase-meta">WEEK 3–5 · Core AI Techniques</div>
+      </div>
+      <div class="phase-toggle open">▾</div>
+    </div>
+    <div class="cards expanded">
+
+      <div class="card">
+        <div class="card-order">06</div>
+        <div class="card-body">
+          <div class="card-title">Embeddings & Vectorization — Concept</div>
+          <div class="card-desc">Converting text into numbers, semantic similarity, cosine distance</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-docs">DOCS</span>
+          </div>
+          <a class="card-link" href="https://learn.microsoft.com/en-us/dotnet/ai/conceptual/vector-databases" target="_blank">Vector Databases in .NET →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">07</div>
+        <div class="card-body">
+          <div class="card-title">RAG Fundamentals — Why, What, How</div>
+          <div class="card-desc">RAG (Retrieval-Augmented Generation), understanding LLM limitations, and the flow of retrieval + generation</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-docs">DOCS</span>
+          </div>
+          <a class="card-link" href="https://learn.microsoft.com/en-us/dotnet/ai/conceptual/rag" target="_blank">RAG Conceptual Guide →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">08</div>
+        <div class="card-body">
+          <div class="card-title">Vector Databases — Storing & Searching Embeddings</div>
+          <div class="card-desc">Microsoft.Extensions.VectorData, InMemory provider, Qdrant — CRUD + search</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-docs">DOCS</span>
+          </div>
+          <a class="card-link" href="https://learn.microsoft.com/en-us/dotnet/ai/vector-stores/overview" target="_blank">Vector Stores Overview →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">09</div>
+        <div class="card-body">
+          <div class="card-title">Simple RAG Pipeline in C# — Hands-on</div>
+          <div class="card-desc">Data chunking → embeddings → vector store → user query → response — end to end</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-docs">DOCS</span>
+          </div>
+          <a class="card-link" href="https://learn.microsoft.com/en-us/dotnet/ai/quickstarts/build-vector-search-app" target="_blank">RAG Quickstart .NET →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">10</div>
+        <div class="card-body">
+          <div class="card-title">Advanced RAG — Azure AI Search + Production</div>
+          <div class="card-desc">Hybrid search, semantic reranking, citations, Azure AI Search integration</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-optional">ADVANCED</span>
+            <span class="tag tag-docs">DOCS</span>
+          </div>
+          <a class="card-link" href="https://learn.microsoft.com/en-us/azure/app-service/tutorial-ai-openai-search-dotnet" target="_blank">RAG with Azure AI Search →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector"></div>
+
+  <!-- PHASE 3 -->
+  <div class="phase p3">
+    <div class="phase-header" onclick="toggle(this)">
+      <div class="phase-num">P3</div>
+      <div class="phase-title-block">
+        <div class="phase-title">AI Agent Building Blocks — Core Concepts</div>
+        <div class="phase-meta">WEEK 6–7 · Agent Theory</div>
+      </div>
+      <div class="phase-toggle open">▾</div>
+    </div>
+    <div class="cards expanded">
+
+      <div class="card">
+        <div class="card-order">11</div>
+        <div class="card-body">
+          <div class="card-title">What is an AI Agent — Types & When to Use</div>
+          <div class="card-desc">Reactive, Goal-based, Utility-based agents. Chatbot vs Agent ka difference</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-github">GITHUB</span>
+          </div>
+          <a class="card-link" href="https://microsoft.github.io/ai-agents-for-beginners/01-intro-to-ai-agents/" target="_blank">AI Agents for Beginners — Lesson 1 →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">12</div>
+        <div class="card-body">
+          <div class="card-title">Agent Design Patterns — ReAct, Tool-use, Reflection</div>
+          <div class="card-desc">Reusable patterns for orchestrating LLMs — ReAct, Plan-and-Execute, Reflection loop</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-github">GITHUB</span>
+          </div>
+          <a class="card-link" href="https://microsoft.github.io/ai-agents-for-beginners/" target="_blank">AI Agents for Beginners — Lesson 3 →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">13</div>
+        <div class="card-body">
+          <div class="card-title">Tool Use — Building & Wiring Agent Tools</div>
+          <div class="card-desc">Tool schemas, routing logic, execution sandboxing, error handling, retry</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-github">GITHUB</span>
+          </div>
+          <a class="card-link" href="https://microsoft.github.io/ai-agents-for-beginners/" target="_blank">AI Agents for Beginners — Lesson 4 →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">14</div>
+        <div class="card-body">
+          <div class="card-title">Memory Systems — Short-term vs Long-term</div>
+          <div class="card-desc">Conversation history, persistent state, vector-based retrieval, context budgeting</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-github">GITHUB</span>
+          </div>
+          <a class="card-link" href="https://microsoft.github.io/ai-agents-for-beginners/" target="_blank">AI Agents for Beginners — Lesson 5 →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">15</div>
+        <div class="card-body">
+          <div class="card-title">Planning & Reasoning — Task Decomposition, ReAct</div>
+          <div class="card-desc">Complex goals ko steps mein todna, chain-of-thought, hierarchical planning</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-github">GITHUB</span>
+          </div>
+          <a class="card-link" href="https://microsoft.github.io/ai-agents-for-beginners/" target="_blank">AI Agents for Beginners — Lesson 7 →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">16</div>
+        <div class="card-body">
+          <div class="card-title">Agentic RAG — Retrieval + Reasoning Combined</div>
+          <div class="card-desc">Multi-step retrieval — plan karo, tool call karo, evaluate karo, refine karo</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-github">GITHUB</span>
+          </div>
+          <a class="card-link" href="https://microsoft.github.io/ai-agents-for-beginners/" target="_blank">AI Agents for Beginners — Lesson 5 (RAG) →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector"></div>
+
+  <!-- PHASE 4 -->
+  <div class="phase p4">
+    <div class="phase-header" onclick="toggle(this)">
+      <div class="phase-num">P4</div>
+      <div class="phase-title-block">
+        <div class="phase-title">Microsoft Agent Framework v1.0 — C# Implementation</div>
+        <div class="phase-meta">WEEK 8–10 · MAF Coding</div>
+      </div>
+      <div class="phase-toggle open">▾</div>
+    </div>
+    <div class="cards expanded">
+
+      <div class="card">
+        <div class="card-order">17</div>
+        <div class="card-body">
+          <div class="card-title">First Agent in C# — MAF Setup</div>
+          <div class="card-desc">AIAgent banana, RunAsync(), provider connect karna (OpenAI/Azure/Ollama)</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-docs">DOCS</span>
+          </div>
+          <a class="card-link" href="https://learn.microsoft.com/en-us/agent-framework/get-started/your-first-agent" target="_blank">Your First Agent — MS Learn →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">18</div>
+        <div class="card-body">
+          <div class="card-title">Chat + Tool Calling + Structured Output in MAF</div>
+          <div class="card-desc">C# tools register karna, RunAsync&lt;T&gt;(), JSON responses, streaming</div>
+          <div class="card-tags">
+            <span class="tag tag-paid">PAID</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-video">VIDEO</span>
+          </div>
+          <a class="card-link" href="https://www.udemy.com/course/ai-in-c-sharp-using-the-microsoft-agent-framework/" target="_blank">Udemy Course 1 — Rasmus →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">19</div>
+        <div class="card-body">
+          <div class="card-title">RAG in MAF — Full C# Implementation</div>
+          <div class="card-desc">Vector store + embeddings + agent ko apna data dena — C# mein end-to-end</div>
+          <div class="card-tags">
+            <span class="tag tag-paid">PAID</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-video">VIDEO</span>
+          </div>
+          <a class="card-link" href="https://www.udemy.com/course/ai-in-c-sharp-using-the-microsoft-agent-framework/" target="_blank">Udemy Course 1 — RAG Section →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">20</div>
+        <div class="card-body">
+          <div class="card-title">Memory + State Management in MAF</div>
+          <div class="card-desc">Session context, persistent state, history reset/restore, context providers</div>
+          <div class="card-tags">
+            <span class="tag tag-paid">PAID</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-video">VIDEO</span>
+          </div>
+          <a class="card-link" href="https://www.udemy.com/course/microsoft-agent-framework-fundamentals/" target="_blank">Udemy Course 2 — State Section →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector"></div>
+
+  <!-- PHASE 5 -->
+  <div class="phase p5">
+    <div class="phase-header" onclick="toggle(this)">
+      <div class="phase-num">P5</div>
+      <div class="phase-title-block">
+        <div class="phase-title">Multi-Agent Systems + Orchestration</div>
+        <div class="phase-meta">WEEK 11–12 · Advanced Patterns</div>
+      </div>
+      <div class="phase-toggle open">▾</div>
+    </div>
+    <div class="cards expanded">
+
+      <div class="card">
+        <div class="card-order">21</div>
+        <div class="card-body">
+          <div class="card-title">Multi-Agent Systems — Concepts & Patterns</div>
+          <div class="card-desc">Orchestrator, role-defined agents, shared memory, handoff vs agent-as-tools</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-github">GITHUB</span>
+          </div>
+          <a class="card-link" href="https://microsoft.github.io/ai-agents-for-beginners/" target="_blank">AI Agents for Beginners — Lesson 6 →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">22</div>
+        <div class="card-body">
+          <div class="card-title">Sequential, Group Chat, Handoff — MAF Patterns</div>
+          <div class="card-desc">Sequential handoffs, group chat coordination, Magentic-One pattern in C#</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-github">GITHUB</span>
+          </div>
+          <a class="card-link" href="https://github.com/microsoft/Agent-Framework-Samples" target="_blank">Agent-Framework-Samples GitHub →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">23</div>
+        <div class="card-body">
+          <div class="card-title">Real-World Multi-Agent App — Interview Coach Sample</div>
+          <div class="card-desc">MAF + Aspire + MCP production sample — 5 agents, handoff pattern, full app</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-docs">BLOG</span>
+          </div>
+          <a class="card-link" href="https://developer.microsoft.com/blog/build-a-real-world-example-with-microsoft-agent-framework-microsoft-foundry-mcp-and-aspire" target="_blank">Interview Coach Sample →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="connector"></div>
+
+  <!-- PHASE 6 -->
+  <div class="phase p6">
+    <div class="phase-header" onclick="toggle(this)">
+      <div class="phase-num">P6</div>
+      <div class="phase-title-block">
+        <div class="phase-title">Production-Grade — Deployment & LLMOps</div>
+        <div class="phase-meta">WEEK 13–14 · Enterprise Ready</div>
+      </div>
+      <div class="phase-toggle open">▾</div>
+    </div>
+    <div class="cards expanded">
+
+      <div class="card">
+        <div class="card-order">24</div>
+        <div class="card-body">
+          <div class="card-title">MCP — Model Context Protocol in .NET</div>
+          <div class="card-desc">MCP server banana, agents ko external tools dynamically dena, ASP.NET Core hosting</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-docs">BLOG</span>
+          </div>
+          <a class="card-link" href="https://jamiemaguire.net/index.php/2026/02/08/microsoft-agent-framework-exposing-an-existing-ai-agent-as-an-mcp-tool/" target="_blank">MAF + MCP Guide →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">25</div>
+        <div class="card-body">
+          <div class="card-title">Middleware — Compliance, Safety, Logging</div>
+          <div class="card-desc">MAF middleware pipeline — content safety, audit logging, rate limiting bina agent modify kiye</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-docs">BLOG</span>
+          </div>
+          <a class="card-link" href="https://www.dataleadsfuture.com/microsoft-agent-framework-maf-middleware-basics-add-compliance-fences-to-your-agent/" target="_blank">MAF Middleware Guide →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">26</div>
+        <div class="card-body">
+          <div class="card-title">Observability — OpenTelemetry + Aspire Dashboard</div>
+          <div class="card-desc">Traces, spans, tool-call monitoring, latency tracking — .NET Aspire se integrate karo</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-docs">DOCS</span>
+          </div>
+          <a class="card-link" href="https://devblogs.microsoft.com/dotnet/introducing-microsoft-agent-framework-preview/" target="_blank">MAF + Aspire Telemetry →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">27</div>
+        <div class="card-body">
+          <div class="card-title">Security — ManagedIdentity, RBAC, Content Safety</div>
+          <div class="card-desc">Production credentials, role-based access, Azure content safety filters</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-docs">DOCS</span>
+          </div>
+          <a class="card-link" href="https://devblogs.microsoft.com/agent-framework/microsoft-agent-framework-version-1-0/" target="_blank">MAF v1.0 Production Guide →</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-order">28</div>
+        <div class="card-body">
+          <div class="card-title">Evaluation — Agent Quality Testing in .NET</div>
+          <div class="card-desc">Microsoft.Extensions.AI.Evaluation — response quality, NLP evaluators, test pipelines</div>
+          <div class="card-tags">
+            <span class="tag tag-free">FREE</span>
+            <span class="tag tag-must">MUST</span>
+            <span class="tag tag-github">GITHUB</span>
+          </div>
+          <a class="card-link" href="https://microsoft.github.io/ai-agents-for-beginners/" target="_blank">AI Agents for Beginners — Lesson 12 →</a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</div>
+
+<script>
+  // Scroll progress bar
+  window.addEventListener('scroll', () => {
+    const scrolled = window.scrollY;
+    const total = document.body.scrollHeight - window.innerHeight;
+    const pct = (scrolled / total) * 100;
+    document.getElementById('progress').style.width = pct + '%';
+  });
+
+  // Toggle sections
+  function toggle(header) {
+    const cards = header.nextElementSibling;
+    const arrow = header.querySelector('.phase-toggle');
+    if (cards.classList.contains('expanded')) {
+      cards.classList.remove('expanded');
+      cards.classList.add('collapsed');
+      arrow.classList.remove('open');
+    } else {
+      cards.classList.remove('collapsed');
+      cards.classList.add('expanded');
+      arrow.classList.add('open');
+    }
+  }
+</script>
+</body>
+</html>
