@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>How LLMs Actually Work — Saurabh</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:opsz,wght@9..40,300;9..40,400;9..40,500;9..40,600&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+
+/* --- PROFESSIONAL LIGHT THEME CSS --- */
+
+:root {
+  --bg: #ffffff;
+  --text: #1a1a1a;
+  --text-soft: #666666;
+  --accent: #2563eb;       /* Modern Blue */
+  --accent-soft: #eff6ff;
+  --border: #e5e7eb;
+  --card-bg: #f9fafb;
+  --code-bg: #111827;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Inter', -apple-system, sans-serif;
+  line-height: 1.7;
+  -webkit-font-smoothing: antialiased;
+}
+
+.page {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 5rem 1.5rem;
+}
+
+/* --- TYPOGRAPHY --- */
+h1 {
+  font-family: 'Instrument Serif', serif;
+  font-size: clamp(2.5rem, 8vw, 4rem);
+  line-height: 1.1;
+  margin-bottom: 1.5rem;
+  font-weight: 400;
+  letter-spacing: -0.02em;
+}
+
+h2 {
+  font-family: 'Instrument Serif', serif;
+  font-size: 2.2rem;
+  margin-top: 4rem;
+  margin-bottom: 1.2rem;
+  color: var(--text);
+}
+
+.lead {
+  font-size: 1.2rem;
+  color: var(--text-soft);
+  margin-bottom: 3rem;
+  font-weight: 400;
+}
+
+/* --- COMPONENTS --- */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  background: var(--accent-soft);
+  color: var(--accent);
+  padding: 6px 16px;
+  border-radius: 100px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.callout {
+  background: var(--card-bg);
+  border-left: 4px solid var(--accent);
+  padding: 1.5rem;
+  border-radius: 4px 12px 12px 4px;
+  margin: 2.5rem 0;
+  font-size: 0.95rem;
+}
+
+.callout strong {
+  display: block;
+  margin-bottom: 0.5rem;
+  color: var(--accent);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.code-block {
+  background: var(--code-bg);
+  color: #e5e7eb;
+  padding: 1.5rem;
+  border-radius: 12px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.9rem;
+  overflow-x: auto;
+  margin: 2rem 0;
+  box-shadow: 0 10px 30px -10px rgba(0,0,0,0.1);
+}
+
+.visual-box {
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 2rem;
+  margin: 2.5rem 0;
+  background: white;
+}
+
+.token-container {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 1.5rem;
+}
+
+.token {
+  background: #f3f4f6;
+  border: 1px solid var(--border);
+  padding: 6px 12px;
+  border-radius: 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.85rem;
+  color: var(--text-soft);
+}
+
+.token.new {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+  font-weight: 600;
+}
+
+/* --- FOOTER --- */
+footer {
+  margin-top: 6rem;
+  padding-top: 3rem;
+  border-top: 1px solid var(--border);
+  text-align: center;
+}
+
+.footer-name {
+  font-family: 'Instrument Serif', serif;
+  font-size: 1.8rem;
+  margin-bottom: 0.5rem;
+}
+
+.footer-sub {
+  color: var(--text-soft);
+  font-size: 0.85rem;
+  letter-spacing: 0.05em;
+}
+
+/* --- MOBILE --- */
+@media (max-width: 640px) {
+  h1 { font-size: 2.8rem; }
+  .page { padding: 3rem 1.2rem; }
+}</style>
+</head>
+<body>
+<div class="page">
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <div class="topbar-logo">Saurabh</div>
+    <div class="topbar-nav">
+      <span>AI &amp; Engineering</span>
+      <span>·</span>
+      <span>Learning in Public</span>
+    </div>
+  </div>
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-pill">
+      ✦ Deep Dive · AI Fundamentals
+    </div>
+    <h1>How Large Language Models<br/><span class="italic">Actually</span> Work</h1>
+    <p class="hero-lead">
+      Every time you talk to ChatGPT, Claude, or Gemini — a fascinating set of steps happens under the hood. Tokens, embeddings, transformers, and predictions. Let me break all of it down, clearly, with examples you'll never forget.
+    </p>
+    <div class="hero-meta">
+      <div class="hero-meta-item">📖 10 min read</div>
+      <div class="hero-meta-item">·</div>
+      <div class="hero-meta-item">🎯 Beginner Friendly</div>
+      <div class="hero-meta-item">·</div>
+      <div class="hero-meta-item">🧠 6 Core Concepts</div>
+    </div>
+  </div>
+
+  <!-- TABLE OF CONTENTS -->
+  <div class="toc">
+    <div class="toc-label">What you'll learn</div>
+    <ul class="toc-list">
+      <li><span class="toc-num">01</span><span class="toc-dot"></span>The Transformer — the heart of every LLM</li>
+      <li><span class="toc-num">02</span><span class="toc-dot"></span>Tokenization — how text becomes numbers</li>
+      <li><span class="toc-num">03</span><span class="toc-dot"></span>Context Window — the model's working memory</li>
+      <li><span class="toc-num">04</span><span class="toc-dot"></span>Vector Embeddings — giving words a meaning in math</li>
+      <li><span class="toc-num">05</span><span class="toc-dot"></span>How the model predicts — the expanding window</li>
+      <li><span class="toc-num">06</span><span class="toc-dot"></span>AI Agents — when LLMs start taking actions</li>
+    </ul>
+  </div>
+
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- CHAPTER 1 — TRANSFORMER                      -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <span class="chapter-num">01 / 06</span>
+      <h2 class="chapter-title">The <span class="c-amber">Transformer</span> — The Heart of Every LLM</h2>
+    </div>
+
+    <p>
+      GPT stands for <strong>Generative Pre-Trained Transformer</strong>. Every major AI model you use today — ChatGPT, Claude, Gemini, LLaMA — is built on one foundational architecture: the <strong>Transformer</strong>, originally created by Google.
+    </p>
+
+    <p>
+      The name says it all. A Transformer takes any input and <em>transforms</em> it into a specific output. That's literally it at the highest level.
+    </p>
+
+    <div class="callout amber">
+      <div class="callout-icon">💡</div>
+      <div class="callout-body">
+        <strong>The simplest definition</strong>
+        A Transformer is a model that learns to convert one thing into another — text to text, text to image, audio to text. The same core idea scales to all of them.
+      </div>
+    </div>
+
+    <p>Here's a concrete picture:</p>
+
+    <div class="flow">
+      <div class="flow-node">"Hi" (Input)</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node amber">TRANSFORMER</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">"Hello!" (Output)</div>
+    </div>
+    <div class="flow">
+      <div class="flow-node">English Text</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node amber">TRANSFORMER</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">French Text</div>
+    </div>
+    <div class="flow">
+      <div class="flow-node">Text Prompt</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node amber">TRANSFORMER</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node">Generated Image</div>
+    </div>
+
+    <p>
+      The magic lies in <em>how</em> it learns these transformations — through two key internal blocks called the <strong>Encoder</strong> (understands the input) and the <strong>Decoder</strong> (generates the output). We'll meet these again when we talk about embeddings and prediction.
+    </p>
+  </div>
+
+  <hr class="divider"/>
+
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- CHAPTER 2 — TOKENIZATION                    -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <span class="chapter-num">02 / 06</span>
+      <h2 class="chapter-title"><span class="c-teal">Tokenization</span> — How Text Becomes Numbers</h2>
+    </div>
+
+    <p>
+      LLMs receive text as input and produce text as output. But here's the catch — <strong>internally, these models only understand numbers</strong>. Not words. Not sentences. Numbers.
+    </p>
+
+    <p>
+      Think of it like a calculator. You can type words on a screen, but under the hood it needs everything converted to binary digits before it can do anything. LLMs work the same way.
+    </p>
+
+    <div class="callout teal">
+      <div class="callout-icon">🔢</div>
+      <div class="callout-body">
+        <strong>Real-world analogy</strong>
+        Imagine a massive music library. Every song has a unique catalog number. You search by name — "Blinding Lights" — but the system stores it as #0042817. The name is for humans. The number is for the machine. Tokens are exactly that — catalog numbers for pieces of text.
+      </div>
+    </div>
+
+    <p>
+      Text is not broken into individual letters — it's broken into <strong>chunks</strong> called <strong>tokens</strong>. A token can be a word, part of a word (a sub-word), punctuation, or even a space. Each token gets a unique integer ID.
+    </p>
+
+    <div class="code-block">
+<span class="dim">Input →</span>   <span class="amber">"I love machine learning"</span>
+
+<span class="dim">Step 1 — Chunk into tokens →</span>
+         <span class="teal">[ "I" , " love" , " machine" , " learn" , "ing" ]</span>
+
+<span class="dim">Step 2 — Map each token to an integer ID →</span>
+         <span class="blue">[  40  ,   1842  ,    4933   ,   2193  ,  278  ]</span>
+
+<span class="dim">Step 3 — These numbers are what the model receives ↑</span>
+    </div>
+
+    <p>
+      Notice how <strong>"learning"</strong> was split into <strong>"learn" + "ing"</strong>. This is intentional — by splitting words into sub-word pieces, the model can understand completely new words it has never seen before, because it already knows the parts.
+    </p>
+
+    <div class="callout blue">
+      <div class="callout-icon">🔗</div>
+      <div class="callout-body">
+        <strong>Try it yourself</strong>
+        Paste any text at <strong>tiktokenizer.vercel.app</strong> and watch exactly how it gets tokenized. One sentence can become 10, 20, or even 40 tokens — very eye-opening!
+      </div>
+    </div>
+
+    <p>
+      The component that does all of this — breaking text into tokens and mapping them to IDs — is called the <strong>Tokenizer</strong>. It runs before the model ever sees your input.
+    </p>
+  </div>
+
+  <hr class="divider"/>
+
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- CHAPTER 3 — CONTEXT WINDOW                  -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <span class="chapter-num">03 / 06</span>
+      <h2 class="chapter-title">Context <span class="c-blue">Window</span> — The Model's Working Memory</h2>
+    </div>
+
+    <p>
+      Every LLM has a hard limit on how many tokens it can process at one time. This limit is called the <strong>Context Window</strong>. Think of it as the model's short-term working memory.
+    </p>
+
+    <p>
+      If a conversation gets longer than the context window, the model literally cannot see the earlier parts — it's as if those messages were never sent. This is why very long conversations sometimes feel like the AI "forgot" what you said earlier.
+    </p>
+
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Model</th>
+          <th>Context Window</th>
+          <th>~Words</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>GPT-3.5</td>
+          <td>4,096 tokens</td>
+          <td>~3,000 words</td>
+          <td></td>
+        </tr>
+        <tr>
+          <td>GPT-4</td>
+          <td>128,000 tokens</td>
+          <td>~96,000 words</td>
+          <td><span class="badge">Large</span></td>
+        </tr>
+        <tr>
+          <td>Claude 3.5</td>
+          <td>200,000 tokens</td>
+          <td>~150,000 words</td>
+          <td><span class="badge">Huge</span></td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="callout violet">
+      <div class="callout-icon">💰</div>
+      <div class="callout-body">
+        <strong>Why this connects to pricing</strong>
+        Most AI APIs charge you per token — both input tokens (what you send) and output tokens (what the model generates). Longer prompts = more tokens = higher cost. This is why model pricing pages always show "input tokens" and "output tokens" separately.
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- CHAPTER 4 — VECTOR EMBEDDINGS               -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <span class="chapter-num">04 / 06</span>
+      <h2 class="chapter-title">Vector <span class="c-violet">Embeddings</span> — Giving Words a Meaning in Math</h2>
+    </div>
+
+    <p>
+      We now have tokens and their IDs. But here's a problem — the number <code style="background:var(--bg3);padding:2px 6px;border-radius:4px;font-family:'DM Mono',monospace;font-size:0.85em;color:var(--violet)">40</code> assigned to "cat" and the number <code style="background:var(--bg3);padding:2px 6px;border-radius:4px;font-family:'DM Mono',monospace;font-size:0.85em;color:var(--violet)">41</code> assigned to "dog" tell the model nothing about the <em>meaning</em> or relationship between those words.
+    </p>
+
+    <p>
+      So every token gets upgraded from a single integer to a <strong>vector</strong> — an array of many numbers. This array encodes the semantic meaning of that word. These enriched vectors are called <strong>Embeddings</strong>.
+    </p>
+
+    <div class="callout amber">
+      <div class="callout-icon">🗺️</div>
+      <div class="callout-body">
+        <strong>The map analogy</strong>
+        Imagine placing every word on a giant map. Words with similar meanings end up close to each other. "Dog" and "puppy" are neighbors. "Cat" is nearby too — all animals. But "skateboard" is in a completely different neighborhood. Embeddings are those map coordinates.
+      </div>
+    </div>
+
+    <div class="visual-card">
+      <div class="visual-title">Semantic similarity — similar words, similar vectors</div>
+
+      <div class="emb-row">
+        <span class="emb-word">🐱 cat</span>
+        <div class="emb-bar-bg"><div class="emb-bar" style="width:90%;background:var(--teal);"></div></div>
+        <span class="emb-num">[10, 3, 1]</span>
+      </div>
+      <div class="emb-row">
+        <span class="emb-word">🐶 dog</span>
+        <div class="emb-bar-bg"><div class="emb-bar" style="width:85%;background:var(--blue);"></div></div>
+        <span class="emb-num">[10, 3, 2]</span>
+      </div>
+      <div class="emb-row">
+        <span class="emb-word">🐕 puppy</span>
+        <div class="emb-bar-bg"><div class="emb-bar" style="width:72%;background:var(--blue);"></div></div>
+        <span class="emb-num">[5, 3, 2]</span>
+      </div>
+      <div class="emb-row">
+        <span class="emb-word">🏎️ car</span>
+        <div class="emb-bar-bg"><div class="emb-bar" style="width:18%;background:var(--rose);"></div></div>
+        <span class="emb-num">[-2, -2, 1]</span>
+      </div>
+      <div class="emb-row">
+        <span class="emb-word">🛹 skateboard</span>
+        <div class="emb-bar-bg"><div class="emb-bar" style="width:12%;background:var(--rose);"></div></div>
+        <span class="emb-num">[-3, -2, 2]</span>
+      </div>
+    </div>
+
+    <p>
+      Cat, dog, and puppy have very similar embedding vectors — their numbers point in the same direction mathematically. Car and skateboard are in a completely different direction. The model can <strong>measure this similarity</strong> using a technique called cosine similarity.
+    </p>
+
+    <p>
+      In real models, these vectors don't have 3 dimensions — they have <strong>thousands</strong> of dimensions. More dimensions = richer, more nuanced understanding of meaning.
+    </p>
+
+    <div class="visual-card">
+      <div class="visual-title">Vocabulary size — each model has its own</div>
+      <div class="vocab-row">
+        <span class="vocab-model">GPT-3</span>
+        <div class="vocab-fill-bg"><div class="vocab-fill" style="width:45%;background:var(--text3);"></div></div>
+        <span class="vocab-count">~50,000</span>
+      </div>
+      <div class="vocab-row">
+        <span class="vocab-model">GPT-4</span>
+        <div class="vocab-fill-bg"><div class="vocab-fill" style="width:80%;background:var(--amber);"></div></div>
+        <span class="vocab-count">~100,000</span>
+      </div>
+      <div class="vocab-row">
+        <span class="vocab-model">Claude 3.5</span>
+        <div class="vocab-fill-bg"><div class="vocab-fill" style="width:90%;background:var(--teal);"></div></div>
+        <span class="vocab-count">~120,000+</span>
+      </div>
+    </div>
+
+    <p>
+      Every model has its own vocabulary — its own set of tokens with their own embeddings. That's why the same sentence tokenized by GPT-4 and Claude might produce different token counts.
+    </p>
+  </div>
+
+  <hr class="divider"/>
+
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- CHAPTER 5 — PREDICTION                      -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <span class="chapter-num">05 / 06</span>
+      <h2 class="chapter-title">Next Token <span class="c-rose">Prediction</span> — How the Model Actually Writes</h2>
+    </div>
+
+    <p>
+      Here's the beautiful part — at its core, an LLM does <strong>one single thing</strong>: it looks at all the tokens it has seen so far and predicts the <em>most likely next token</em>.
+    </p>
+
+    <p>
+      That's it. Repeat that thousands of times, and you get a full, coherent paragraph. This loop is called the <strong>Expanding Window Pattern</strong>.
+    </p>
+
+    <div class="callout rose">
+      <div class="callout-icon">🔮</div>
+      <div class="callout-body">
+        <strong>Think of phone autocomplete — on steroids</strong>
+        Your phone suggests the next word as you type. An LLM does the same thing, but trained on the entire internet, understanding context across hundreds of thousands of words at once.
+      </div>
+    </div>
+
+    <p>Here's exactly how the expanding window looks, step by step:</p>
+
+    <div class="step-block">
+      <span class="step-label">Start</span>
+      <div class="token-row">
+        <span class="tok tok-old">The</span>
+        <span class="tok tok-old">cat</span>
+        <span class="tok tok-old">sat</span>
+        <span class="tok tok-old">on</span>
+        <span class="tok tok-old">the</span>
+        <span class="step-arrow">→</span>
+        <span class="tok tok-pred">predicts: "mat"</span>
+      </div>
+    </div>
+    <div class="step-block">
+      <span class="step-label">Step 2</span>
+      <div class="token-row">
+        <span class="tok tok-old">The</span>
+        <span class="tok tok-old">cat</span>
+        <span class="tok tok-old">sat</span>
+        <span class="tok tok-old">on</span>
+        <span class="tok tok-old">the</span>
+        <span class="tok tok-new">mat</span>
+        <span class="step-arrow">→</span>
+        <span class="tok tok-pred">predicts: "."</span>
+      </div>
+    </div>
+    <div class="step-block">
+      <span class="step-label">Step 3</span>
+      <div class="token-row">
+        <span class="tok tok-old">The</span>
+        <span class="tok tok-old">cat</span>
+        <span class="tok tok-old">sat</span>
+        <span class="tok tok-old">on</span>
+        <span class="tok tok-old">the</span>
+        <span class="tok tok-new">mat</span>
+        <span class="tok tok-new">.</span>
+        <span class="step-arrow">→</span>
+        <span class="tok tok-pred">predicts: "The"</span>
+      </div>
+    </div>
+    <div class="step-block">
+      <span class="step-label">Step 4</span>
+      <div class="token-row">
+        <span class="tok tok-old">The</span>
+        <span class="tok tok-old">cat</span>
+        <span class="tok tok-old">sat</span>
+        <span class="tok tok-new">...</span>
+        <span class="tok tok-new">mat</span>
+        <span class="tok tok-new">.</span>
+        <span class="tok tok-new">The</span>
+        <span class="step-arrow">→</span>
+        <span class="tok tok-pred">predicts: "cat"</span>
+      </div>
+    </div>
+
+    <p style="margin-top:1.2rem">
+      Each new token is added to the input, the window expands, and the model predicts again. This continues until the model predicts a special "end of sequence" token — meaning it's done.
+    </p>
+
+    <div class="callout teal">
+      <div class="callout-icon">📌</div>
+      <div class="callout-body">
+        <strong>Prompt vs Completion — two terms you'll see everywhere</strong>
+        The input you give the model = <strong>Prompt</strong>. The output the model generates = <strong>Completion</strong>. There are two types of prompts: a <strong>System Prompt</strong> (hidden instructions that define the model's role and behavior) and a <strong>User Prompt</strong> (what you type in the chat box).
+      </div>
+    </div>
+  </div>
+
+  <hr class="divider"/>
+
+
+  <!-- ════════════════════════════════════════════ -->
+  <!-- CHAPTER 6 — AI AGENTS                       -->
+  <!-- ════════════════════════════════════════════ -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <span class="chapter-num">06 / 06</span>
+      <h2 class="chapter-title">AI <span class="c-green">Agents</span> — When LLMs Start Taking Action</h2>
+    </div>
+
+    <p>
+      A standard LLM only generates text. You ask it a question, it answers. But what if you want it to actually <em>do</em> something — book a flight, send an email, search the web, update a spreadsheet?
+    </p>
+
+    <p>
+      That's where <strong>AI Agents</strong> come in. An AI Agent is an LLM that has been given <strong>tools</strong> — the ability to interact with the real world, not just talk about it.
+    </p>
+
+    <div class="callout amber">
+      <div class="callout-icon">🤖</div>
+      <div class="callout-body">
+        <strong>The key difference</strong>
+        A regular LLM tells you how to book a flight. An AI Agent actually books it for you — it opens the browser, fills the form, and confirms the reservation.
+      </div>
+    </div>
+
+    <p>Every AI Agent has three core components:</p>
+
+    <div class="grid3">
+      <div class="grid-card">
+        <div class="grid-card-icon">🧠</div>
+        <div class="grid-card-title">The LLM (Brain)</div>
+        <div class="grid-card-desc">Does all the reasoning and decision-making. Understands your intent and decides what steps to take.</div>
+      </div>
+      <div class="grid-card">
+        <div class="grid-card-icon">📋</div>
+        <div class="grid-card-title">Instructions</div>
+        <div class="grid-card-desc">A system prompt that defines the agent's role, personality, and boundaries. Like a job description.</div>
+      </div>
+      <div class="grid-card">
+        <div class="grid-card-icon">🔧</div>
+        <div class="grid-card-title">Tools</div>
+        <div class="grid-card-desc">APIs, search engines, calendars, databases, code executors — anything that lets the agent take real action.</div>
+      </div>
+    </div>
+
+    <p>
+      The next evolution beyond single agents is <strong>Multi-Agent Systems</strong> — multiple specialized agents working together like a team, each handling a different part of a complex task.
+    </p>
+
+    <div class="flow">
+      <div class="flow-node blue">Agent 1: Research</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node amber">Agent 2: Analyze</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-node teal">Agent 3: Execute</div>
+    </div>
+
+    <p>
+      Each agent focuses on what it does best. They communicate through natural language prompts, coordinate using the LLM's reasoning ability, and together tackle workflows that no single model could handle alone. <strong>Agentic AI is the next major frontier of how we use technology.</strong>
+    </p>
+  </div>
+
+  <hr class="divider"/>
+
+
+  <!-- SUMMARY -->
+  <div class="chapter">
+    <div class="chapter-header">
+      <span class="chapter-num">✦</span>
+      <h2 class="chapter-title">The Complete Picture — All 6 Concepts</h2>
+    </div>
+
+    <ul class="summary-list">
+      <li>
+        <div class="s-icon" style="background:rgba(245,166,35,0.15);color:var(--amber);">01</div>
+        <div><strong>Transformer</strong> — The architecture at the heart of every LLM. Converts any input into a meaningful output through Encoder (understanding) and Decoder (generation) blocks.</div>
+      </li>
+      <li>
+        <div class="s-icon" style="background:rgba(45,212,191,0.12);color:var(--teal);">02</div>
+        <div><strong>Tokenization</strong> — Text is split into chunks called tokens. Each token gets a unique integer ID. Models work with these numbers, not raw text.</div>
+      </li>
+      <li>
+        <div class="s-icon" style="background:rgba(96,165,250,0.12);color:var(--blue);">03</div>
+        <div><strong>Context Window</strong> — The model's working memory limit. Tokens beyond this limit are invisible to the model. Also directly determines cost per API call.</div>
+      </li>
+      <li>
+        <div class="s-icon" style="background:rgba(167,139,250,0.12);color:var(--violet);">04</div>
+        <div><strong>Embeddings</strong> — Each token gets a high-dimensional vector encoding its meaning. Similar words have similar vectors — this is how the model understands semantics.</div>
+      </li>
+      <li>
+        <div class="s-icon" style="background:rgba(251,113,133,0.12);color:var(--rose);">05</div>
+        <div><strong>Expanding Window</strong> — The model predicts one token at a time. Each prediction is added back to the input, expanding the window, until the response is complete.</div>
+      </li>
+      <li>
+        <div class="s-icon" style="background:rgba(74,222,128,0.12);color:var(--green);">06</div>
+        <div><strong>AI Agents</strong> — LLM + Tools + Instructions = Agent. Can reason, plan, and take real-world actions. Multi-agent systems are the next major leap in AI capability.</div>
+      </li>
+    </ul>
+  </div>
+
+
+  <!-- FOOTER -->
+  <div class="footer">
+    <div>
+      <div class="footer-author">Saurabh</div>
+      <div class="footer-bio">Software Engineer · Learning in public · Writing to understand deeply</div>
+    </div>
+    <div class="footer-tags">
+      <span class="footer-tag">#LLM</span>
+      <span class="footer-tag">#AI</span>
+      <span class="footer-tag">#MachineLearning</span>
+      <span class="footer-tag">#Transformers</span>
+      <span class="footer-tag">#GenerativeAI</span>
+      <span class="footer-tag">#LearnInPublic</span>
+    </div>
+  </div>
+
+</div>
+</body>
+</html>
