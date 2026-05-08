@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mastering System Design: Top 30 Concepts</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e40af;
+            --accent: #f59e0b;
+            --bg: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-main);
+            background-color: var(--bg);
+            margin: 0;
+            padding: 0;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 40px 20px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: var(--secondary);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: var(--text-muted);
+        }
+
+        .hero-image {
+            width: 100%;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+            margin-bottom: 40px;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+            transition: transform 0.2s;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .card h2 {
+            margin-top: 0;
+            color: var(--primary);
+            font-size: 1.4rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .concept-list {
+            list-style: none;
+            padding: 0;
+        }
+
+        .concept-list li {
+            margin-bottom: 12px;
+            padding-left: 20px;
+            position: relative;
+        }
+
+        .concept-list li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: var(--accent);
+            font-weight: bold;
+        }
+
+        .concept-name {
+            font-weight: 600;
+            color: #0f172a;
+        }
+
+        .diagram-placeholder {
+            background: #f1f5f9;
+            border: 2px dashed #cbd5e1;
+            border-radius: 8px;
+            padding: 20px;
+            text-align: center;
+            margin: 20px 0;
+            font-style: italic;
+            color: var(--text-muted);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 60px;
+            padding: 40px;
+            border-top: 1px solid #e2e8f0;
+            color: var(--text-muted);
+        }
+
+        .tag {
+            display: inline-block;
+            background: #dbeafe;
+            color: var(--primary);
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <span class="tag">Engineering & Architecture</span>
+        <h1>The Top 30 System Design Concepts</h1>
+        <p class="subtitle">A Comprehensive Guide to Building Scalable Applications</p>
+    </header>
+
+    <p>Large-scale system design is often perceived as a daunting puzzle. However, most modern architectures are built upon a finite set of fundamental principles. Whether you are preparing for a technical interview at a FAANG company or architecting your next startup, mastering these 30 concepts is essential.</p>
+
+    <div class="category-grid">
+        <!-- Group 1 -->
+        <div class="card">
+            <h2>🌐 Networking Foundations</h2>
+            <ul class="concept-list">
+                <li><span class="concept-name">Client-Server Model:</span> The fundamental request-response interaction.</li>
+                <li><span class="concept-name">IP Address:</span> The unique identifier for devices on a network.</li>
+                <li><span class="concept-name">DNS:</span> Resolves human-readable domain names to IP addresses.</li>
+                <li><span class="concept-name">Proxy vs. Reverse Proxy:</span> Managing identity and traffic flow.</li>
+                <li><span class="concept-name">Latency:</span> The delay before a transfer of data begins.</li>
+                <li><span class="concept-name">HTTP/HTTPS:</span> The standard protocols for web communication.</li>
+            </ul>
+        </div>
+
+        <!-- Group 2 -->
+        <div class="card">
+            <h2>💬 APIs & Communication</h2>
+            
+            <ul class="concept-list">
+                <li><span class="concept-name">REST:</span> Representational State Transfer for stateless web services.</li>
+                <li><span class="concept-name">GraphQL:</span> A query language for APIs that prevents over-fetching.</li>
+                <li><span class="concept-name">WebSockets:</span> Full-duplex communication over a single TCP connection.</li>
+                <li><span class="concept-name">Message Queues:</span> Asynchronous communication via message passing (Kafka, RabbitMQ).</li>
+                <li><span class="concept-name">gRPC:</span> High-performance, open-source universal RPC framework.</li>
+            </ul>
+        </div>
+
+        <!-- Group 3 -->
+        <div class="card">
+            <h2>🗄️ Data Storage & Retrieval</h2>
+            <ul class="concept-list">
+                <li><span class="concept-name">Relational (SQL):</span> Structured data with ACID compliance.</li>
+                <li><span class="concept-name">NoSQL:</span> Flexible schemas designed for high-volume data.</li>
+                <li><span class="concept-name">Caching:</span> In-memory storage (Redis) for rapid data access.</li>
+                <li><span class="concept-name">CDN:</span> Geographically distributed servers to deliver content faster.</li>
+                <li><span class="concept-name">Database Sharding:</span> Horizontal partitioning of data across multiple DBs.</li>
+            </ul>
+        </div>
+
+        <!-- Group 4 -->
+        <div class="card">
+            <h2>📈 Scaling & High Availability</h2>
+            
+            <ul class="concept-list">
+                <li><span class="concept-name">Vertical vs. Horizontal Scaling:</span> Adding power vs. adding nodes.</li>
+                <li><span class="concept-name">Load Balancing:</span> Distributing traffic to prevent server overload.</li>
+                <li><span class="concept-name">Availability:</span> Percentage of time the system remains operational.</li>
+                <li><span class="concept-name">Scalability:</span> Handling growth without performance degradation.</li>
+                <li><span class="concept-name">Reliability:</span> Ability to function correctly under stated conditions.</li>
+            </ul>
+        </div>
+
+        <!-- Group 5 -->
+        <div class="card">
+            <h2>🧩 Distributed Systems</h2>
+            <ul class="concept-list">
+                <li><span class="concept-name">CAP Theorem:</span> The trade-off between Consistency, Availability, and Partition Tolerance.</li>
+                <li><span class="concept-name">Consistency Models:</span> From Strong Consistency to Eventual Consistency.</li>
+                <li><span class="concept-name">Consensus Algorithms:</span> Mechanisms like Raft and Paxos for node agreement.</li>
+                <li><span class="concept-name">Service Discovery:</span> Automatically detecting network locations of service instances.</li>
+                <li><span class="concept-name">Circuit Breaker:</span> Stopping requests to a failing service to allow recovery.</li>
+            </ul>
+        </div>
+
+        <!-- Group 6 -->
+        <div class="card">
+            <h2>🏛️ Architectural Patterns</h2>
+            
+            <ul class="concept-list">
+                <li><span class="concept-name">Monoliths:</span> Single-tiered software applications.</li>
+                <li><span class="concept-name">Microservices:</span> Small, independent services communicating over APIs.</li>
+                <li><span class="concept-name">Serverless:</span> Executing code without managing the underlying infrastructure.</li>
+                <li><span class="concept-name">Event-Driven Architecture:</span> Systems that react to state changes in real-time.</li>
+                <li><span class="concept-name">MVC:</span> Model-View-Controller pattern for UI development.</li>
+            </ul>
+        </div>
+    </div>
+
+    <footer>
+        <p>Source: Inspired by the <a href="https://algomaster.io/learn/system-design/top-30-system-design-concepts" target="_blank">AlgoMaster System Design Guide</a>.</p>
+        <p>&copy; 2024 Tech Architecture Blog</p>
+    </footer>
+</div>
+
+</body>
+</html>
